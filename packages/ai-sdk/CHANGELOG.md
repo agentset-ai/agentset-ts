@@ -1,5 +1,12 @@
 # @agentset/ai-sdk
 
+## 2.1.7
+
+### Patch Changes
+
+- Updated dependencies [a10ab56]
+  - agentset@1.10.0
+
 ## 2.1.6
 
 ### Patch Changes
