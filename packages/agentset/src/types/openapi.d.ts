@@ -239,7 +239,7 @@ export interface paths {
         put?: never;
         /**
          * Create presigned URL for file upload
-         * @description Generate a presigned URL for uploading a single file to the specified namespace.
+         * @description Generate a presigned URL for uploading a single file to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans.
          */
         post: operations["createUpload"];
         delete?: never;
@@ -259,7 +259,7 @@ export interface paths {
         put?: never;
         /**
          * Create presigned URLs for batch file upload
-         * @description Generate presigned URLs for uploading multiple files to the specified namespace.
+         * @description Generate presigned URLs for uploading multiple files to the specified namespace. Files are limited to 5 MB on the Free plan and 200 MB on paid plans.
          */
         post: operations["createBatchUpload"];
         delete?: never;
@@ -418,7 +418,7 @@ export interface components {
          * @description The region for the Turbopuffer index. Check https://turbopuffer.com/docs/regions
          * @enum {string}
          */
-        "turbopuffer-region-enum": "gcp-us-central1" | "gcp-us-west1" | "gcp-us-east4" | "gcp-northamerica-northeast2" | "gcp-europe-west3" | "gcp-asia-southeast1" | "gcp-gcp-asia-northeast3" | "aws-eu-central-1" | "aws-eu-west-1" | "aws-us-east-1" | "aws-us-west-2" | "aws-ap-southeast-2" | "aws-us-east-2" | "aws-ap-south-1";
+        "turbopuffer-region-enum": "gcp-us-central1" | "gcp-us-west1" | "gcp-us-east4" | "gcp-northamerica-northeast2" | "gcp-europe-west3" | "gcp-europe-west1" | "gcp-asia-southeast1" | "gcp-gcp-asia-northeast3" | "aws-eu-central-1" | "aws-eu-west-1" | "aws-us-east-1" | "aws-us-west-2" | "aws-ap-southeast-2" | "aws-us-east-2" | "aws-ap-south-1";
         /**
          * @description The status of the ingest job.
          * @enum {string}
@@ -690,7 +690,7 @@ export interface components {
              */
             contentType: string;
             /**
-             * @description File size in bytes
+             * @description File size in bytes. The maximum is 200 MB (5 MB on the Free plan).
              * @example 1024
              */
             fileSize: number;
@@ -1063,7 +1063,7 @@ export interface components {
              */
             ogImage: string | null;
             /**
-             * @description The system prompt used for the chat interface.
+             * @description Custom instructions layered on top of Agentset's retrieval and citation rules. `null` means the chat uses Agentset's default prompt.
              * @default null
              */
             systemPrompt: string | null;
@@ -1456,7 +1456,7 @@ export interface components {
                          * @example forbidden
                          * @enum {string}
                          */
-                        code: "forbidden";
+                        code: "forbidden" | "exceeded_limit";
                         /**
                          * @description A human readable explanation of what went wrong.
                          * @example The requested resource was not found.
@@ -1516,7 +1516,7 @@ export interface components {
                          * @example conflict
                          * @enum {string}
                          */
-                        code: "conflict";
+                        code: "conflict" | "invite_pending";
                         /**
                          * @description A human readable explanation of what went wrong.
                          * @example The requested resource was not found.
@@ -1803,7 +1803,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The deleted namespace */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2032,7 +2032,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The deleted ingest job */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2210,7 +2210,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The deleted document */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2345,7 +2345,7 @@ export interface operations {
                     rerankLimit?: number;
                     /**
                      * @description The reranking model to use.
-                     * @default zeroentropy:zerank-2
+                     * @default cohere:rerank-v4.0-pro
                      * @enum {string}
                      */
                     rerankModel?: "cohere:rerank-v4.0-pro" | "cohere:rerank-v4.0-fast" | "cohere:rerank-v3.5" | "cohere:rerank-english-v3.0" | "cohere:rerank-multilingual-v3.0" | "zeroentropy:zerank-2" | "zeroentropy:zerank-1" | "zeroentropy:zerank-1-small";
@@ -2386,7 +2386,8 @@ export interface operations {
                         success: true;
                         data: {
                             id: string;
-                            score: number;
+                            score?: number;
+                            rerankScore?: number;
                             text?: string;
                             relationships?: {
                                 [key: string]: unknown;
@@ -2576,7 +2577,7 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description The deleted hosting configuration */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -2621,7 +2622,8 @@ export interface operations {
                     protected?: boolean;
                     allowedEmails?: string[];
                     allowedEmailDomains?: string[];
-                    systemPrompt?: string;
+                    /** @description Custom instructions for the chat. Agentset always appends its retrieval and citation rules, so inline citations keep working. Send null or an empty string to reset to Agentset's default prompt. */
+                    systemPrompt?: string | null;
                     exampleQuestions?: string[];
                     exampleSearchQueries?: string[];
                     welcomeMessage?: string;
@@ -2630,7 +2632,7 @@ export interface operations {
                     /** @enum {string} */
                     rerankModel?: "cohere:rerank-v4.0-pro" | "cohere:rerank-v4.0-fast" | "cohere:rerank-v3.5" | "cohere:rerank-english-v3.0" | "cohere:rerank-multilingual-v3.0" | "zeroentropy:zerank-2" | "zeroentropy:zerank-1" | "zeroentropy:zerank-1-small";
                     /** @enum {string} */
-                    llmModel?: "openai:gpt-4.1" | "openai:gpt-5.2" | "openai:gpt-5.1" | "openai:gpt-5" | "openai:gpt-5-mini" | "openai:gpt-5-nano";
+                    llmModel?: "openai:gpt-4.1" | "openai:gpt-5.5" | "openai:gpt-5.2" | "openai:gpt-5.1" | "openai:gpt-5" | "openai:gpt-5-mini" | "openai:gpt-5-nano";
                     topK?: number;
                     rerankLimit?: number;
                 };
